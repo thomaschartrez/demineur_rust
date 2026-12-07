@@ -20,77 +20,100 @@ async fn main() {
     let mut state = StateGame::Menu;
     let mut map: [[Case; 10]; 10] = [[Case{bombe: false, flag:false, cache: true}; 10]; 10];
     let mine:Texture2D = load_texture("assets/mine.png").await.unwrap();
+    let reveal:Texture2D = load_texture("assets/vide.png").await.unwrap();
     let cache:Texture2D = load_texture("assets/cachee.png").await.unwrap();
     request_new_screen_size(800., 800.);
+
+
+
     loop {
         match state {
             StateGame::Menu =>{
-            clear_background(GRAY);
-            draw_rectangle(screen_width() / 2.0 - screen_width() / 10.0 ,screen_height() /2.0 - screen_height() / 10.0  , screen_width() / 5.0 , screen_height() /5.0, YELLOW);
-            draw_rectangle(screen_width() / 2.0 - screen_width() / 10.0 ,screen_height() /2.0 + screen_height() / 5.0  , screen_width() / 5.0 , screen_height() /5.0, YELLOW);
-            if screen_height() < screen_width(){
-                draw_text("click here to play :", screen_width() / 2.0 - screen_width() /15.0, screen_height()/ 2.0 - screen_height() /15.0 *0.3 , screen_height() / 50.0, DARKGRAY);
-                draw_text("Quitter             ", screen_width() / 2.0 - screen_width() / 15.0, screen_height() / 2.0 + screen_height() * 0.3, screen_height() / 50.0, DARKGRAY);
-            }
-            else{
-                draw_text("click here to play :", screen_width() / 2.0 - screen_width() /15.0, screen_height()/ 2.0 - screen_height() /15.0 *0.3 , screen_width() / 50.0, DARKGRAY);
-                draw_text("Quitter             ", screen_width() / 2.0 - screen_width() / 15.0, screen_height() / 2.0 + screen_height() * 0.3, screen_width() / 50.0, DARKGRAY);
-            }
-            let (mx, my) = mouse_position();
-            if mx > (screen_width() / 2.0 - screen_width() / 10.00 ) && mx < ( (screen_width() / 2.0 - screen_width() / 10.00 ) + screen_width() / 5.0) && my > (screen_height() / 2.0 - screen_height() / 10.00 ) && my < ( (screen_height() / 2.0 - screen_height() / 10.00 ) + screen_height() / 5.0){
-                if is_mouse_button_released(MouseButton::Left) {
-                    map = new_map::<10,10>(15);
-                    state = StateGame::Ingame;
-                }
-            }
-            else if mx > (screen_width() / 2.0 - screen_width() / 10.0) && mx < ((screen_width() / 2.0 - screen_width() / 10.0) + screen_width() / 5.0) && my > (screen_height() / 2.0 + screen_height() / 5.0) && my < (screen_height() / 2.0 + (screen_height() / 5.0) * 2.0) {
-                if is_mouse_button_released(MouseButton::Left) {
-                    break; 
-                }
-            }
-            }
-            //draw_texture(&mine, (40*i) as f32 + 0., (40 * j) as f32 +0., WHITE);
-            //draw_texture(&cache, (40*i) as f32 + 0., (40 * j) as f32 +0., WHITE);
-            StateGame::Ingame =>{
                 clear_background(GRAY);
-                for i in 0..10{
-                    for j in 0..10{
-                        if map[i][j].cache{
-                            if screen_width()> screen_height(){
-                                draw_texture_ex(
-                                    &cache,
-                                    (screen_height() / 10.0 )* i as f32 + (screen_width() - screen_height()) / 2.0,
-                                    (screen_height() / 10.0)* j as f32 ,
-                                    WHITE,
-                                    DrawTextureParams {
-                                        dest_size: Some(vec2(screen_height() / 10.0, screen_height() /10.0)),
-                                        flip_y :true,
-                                        ..Default::default()
-                                    },
-                                );
-                            }
-                            else{
-                                draw_texture_ex(
-                                    &cache,
-                                    (screen_width() / 10.0 )* i as f32, 
-                                    (screen_width() / 10.0)* j as f32 + (screen_height() - screen_width()) / 2.0,
-                                    WHITE,
-                                    DrawTextureParams {
-                                        dest_size: Some(vec2(screen_width() / 10.0, screen_width() /10.0)),
-                                        flip_y :true,
-                                        ..Default::default()
-                                    },
-                                );
-                            }
+                draw_rectangle(screen_width() / 2.0 - screen_width() / 10.0 ,screen_height() /2.0 - screen_height() / 10.0  , screen_width() / 5.0 , screen_height() /5.0, YELLOW);
+                draw_rectangle(screen_width() / 2.0 - screen_width() / 10.0 ,screen_height() /2.0 + screen_height() / 5.0  , screen_width() / 5.0 , screen_height() /5.0, YELLOW);
+                if screen_height() < screen_width(){
+                    draw_text("click here to play :", screen_width() / 2.0 - screen_width() /15.0, screen_height()/ 2.0 - screen_height() /15.0 *0.3 , screen_height() / 50.0, DARKGRAY);
+                    draw_text("Quitter             ", screen_width() / 2.0 - screen_width() / 15.0, screen_height() / 2.0 + screen_height() * 0.3, screen_height() / 50.0, DARKGRAY);
+                }
+                else{
+                    draw_text("click here to play :", screen_width() / 2.0 - screen_width() /15.0, screen_height()/ 2.0 - screen_height() /15.0 *0.3 , screen_width() / 50.0, DARKGRAY);
+                    draw_text("Quitter             ", screen_width() / 2.0 - screen_width() / 15.0, screen_height() / 2.0 + screen_height() * 0.3, screen_width() / 50.0, DARKGRAY);
+                }
+                let (mx, my) = mouse_position();
+                if mx > (screen_width() / 2.0 - screen_width() / 10.00 ) && mx < ( (screen_width() / 2.0 - screen_width() / 10.00 ) + screen_width() / 5.0) && my > (screen_height() / 2.0 - screen_height() / 10.00 ) && my < ( (screen_height() / 2.0 - screen_height() / 10.00 ) + screen_height() / 5.0){
+                    if is_mouse_button_released(MouseButton::Left) {
+                        map = new_map::<10,10>(15);
+                        state = StateGame::Ingame;
+                    }
+                }
+                else if mx > (screen_width() / 2.0 - screen_width() / 10.0) && mx < ((screen_width() / 2.0 - screen_width() / 10.0) + screen_width() / 5.0) && my > (screen_height() / 2.0 + screen_height() / 5.0) && my < (screen_height() / 2.0 + (screen_height() / 5.0) * 2.0) {
+                    if is_mouse_button_released(MouseButton::Left) {
+                        break; 
                     }
                 }
             }
+            StateGame::Ingame =>{
+                for i in 0..10{
+                    for j in 0..10{
+                        if map[i][j].cache{
+                            print_texture(cache.clone(),i,j);
+                    }
+                    else {
+                        print_texture(reveal.clone(), i, j);
+                    }
+                }
             }
+            let (mx, my) = mouse_position();
+            let mut screen= screen_width();
+            let mut diff_width = 0.;
+            let mut diff_height = (screen_height() - screen_width()) / 2.;
+            if screen_width() > screen_height(){
+                diff_width = (screen_width() - screen_height()) / 2.;
+                diff_height = 0.;
+                screen= screen_height();
+            }
+            if is_mouse_button_released(MouseButton::Left){
+                if mx - diff_width > 0. && mx < screen +diff_width && my - diff_height > 0. && my < screen + diff_height{
+                    map[  ((mx - diff_width) / (screen / 10.0 )) as usize ] [  ((my -diff_height) / (screen / 10.0 )) as usize ].cache = false;
+                }
+            }
+
+        }
         };
         next_frame().await;
     }
 }
 
+
+fn print_texture(texture:Texture2D, i:usize, j:usize){
+    if screen_width()> screen_height(){
+        draw_texture_ex(
+            &texture,
+            (screen_height() / 10.0 )* i as f32 + (screen_width() - screen_height()) / 2.0,
+            (screen_height() / 10.0)* j as f32 ,
+            WHITE,
+            DrawTextureParams {
+                dest_size: Some(vec2(screen_height() / 10.0, screen_height() /10.0)),
+                flip_y :true,
+                ..Default::default()
+            },
+        );
+    }
+    else{
+        draw_texture_ex(
+            &texture,
+            (screen_width() / 10.0 )* i as f32, 
+            (screen_width() / 10.0)* j as f32 + (screen_height() - screen_width()) / 2.0,
+            WHITE,
+            DrawTextureParams {
+                dest_size: Some(vec2(screen_width() / 10.0, screen_width() /10.0)),
+                flip_y :true,
+                ..Default::default()
+            },
+        );
+    }   
+}
 
 fn new_map<const X: usize, const Y:usize>(nbbombe: u16) ->[ [Case; X]; Y] {
     let mut map = [[Case{ bombe : false, flag :false,cache:  true} ; X];Y];
