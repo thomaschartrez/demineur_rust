@@ -7,15 +7,22 @@ enum StateGame {
     Menu,
     Ingame,
 }
+#[derive(Clone, Copy)]
+struct Case{
+    bombe:bool,
+    flag:bool,
+    cache:bool,
+
+}
 #[macroquad::main("Demineur")]
 
 async fn main() {
     let mut state = StateGame::Menu;
-    let mut map: [[bool; 10]; 10] = [[false; 10]; 10];
+    let mut map: [[Case; 10]; 10] = [[Case{bombe: false, flag:false, cache: true}; 10]; 10];
     let mine:Texture2D = load_texture("assets/mine.png").await.unwrap();
     let cache:Texture2D = load_texture("assets/cachee.png").await.unwrap();
+    request_new_screen_size(800., 800.);
     loop {
-        request_new_screen_size(800., 800.);
         match state {
             StateGame::Menu =>{
             clear_background(GRAY);
@@ -42,55 +49,57 @@ async fn main() {
                 }
             }
             }
+            //draw_texture(&mine, (40*i) as f32 + 0., (40 * j) as f32 +0., WHITE);
+            //draw_texture(&cache, (40*i) as f32 + 0., (40 * j) as f32 +0., WHITE);
             StateGame::Ingame =>{
+                clear_background(GRAY);
                 for i in 0..10{
                     for j in 0..10{
-                        if map[i][j]{
-                            //draw_texture(&mine, (40*i) as f32 + 0., (40 * j) as f32 +0., WHITE);
-                            draw_texture_ex(
-                                &mine,
-                                (screen_width() / 10.0 )* i as f32, 
-                                (screen_height() / 10.0)* j as f32,
-                                WHITE,
-                                DrawTextureParams {
-                                    dest_size: Some(vec2(screen_height() / 10.0, screen_width() /10.0)),
-                                    flip_y :true,
-                                    ..Default::default()
-                                },
-                            )
-                        }
-                        else{
-                            //draw_texture(&cache, (40*i) as f32 + 0., (40 * j) as f32 +0., WHITE);
-                            draw_texture_ex(
-                                &cache,
-                                (screen_width() / 10.0 )* i as f32, 
-                                (screen_height() / 10.0)* j as f32,
-                                WHITE,
-                                DrawTextureParams {
-                                    dest_size: Some(vec2(screen_height() / 10.0, screen_width() /10.0)),
-                                    flip_y :true,
-                                    ..Default::default()
-                                },
-                            );
-                        }
+                        if map[i][j].cache{
+                            if screen_width()> screen_height(){
+                                draw_texture_ex(
+                                    &cache,
+                                    (screen_height() / 10.0 )* i as f32 + (screen_width() - screen_height()) / 2.0,
+                                    (screen_height() / 10.0)* j as f32 ,
+                                    WHITE,
+                                    DrawTextureParams {
+                                        dest_size: Some(vec2(screen_height() / 10.0, screen_height() /10.0)),
+                                        flip_y :true,
+                                        ..Default::default()
+                                    },
+                                );
+                            }
+                            else{
+                                draw_texture_ex(
+                                    &cache,
+                                    (screen_width() / 10.0 )* i as f32, 
+                                    (screen_width() / 10.0)* j as f32 + (screen_height() - screen_width()) / 2.0,
+                                    WHITE,
+                                    DrawTextureParams {
+                                        dest_size: Some(vec2(screen_width() / 10.0, screen_width() /10.0)),
+                                        flip_y :true,
+                                        ..Default::default()
+                                    },
+                                );
+                            }
                     }
                 }
             }
-            };
+            }
+        };
         next_frame().await;
     }
 }
 
 
-
-fn new_map<const X: usize, const Y:usize>(nbbombe: u16) ->[ [bool; X]; Y] {
-    let mut map =[[false ; X];Y];
+fn new_map<const X: usize, const Y:usize>(nbbombe: u16) ->[ [Case; X]; Y] {
+    let mut map = [[Case{ bombe : false, flag :false,cache:  true} ; X];Y];
     let mut count =0;
     while nbbombe - count > 0{
         let rx = ::rand::rng().random_range(0..X);
         let ry = ::rand::rng().random_range(0..Y);
-        if map[ry][rx] != true{
-            map[ry][rx] = true;
+        if map[ry][rx].bombe != true{
+            map[ry][rx].bombe = true;
             count += 1;
         }
     }
