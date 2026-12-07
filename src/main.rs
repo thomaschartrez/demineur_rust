@@ -6,6 +6,7 @@ use macroquad::prelude::*;
 enum StateGame {
     Menu,
     Ingame,
+    Lost,
 }
 #[derive(Clone, Copy)]
 struct Case{
@@ -22,6 +23,7 @@ async fn main() {
     let mine:Texture2D = load_texture("assets/mine.png").await.unwrap();
     let reveal:Texture2D = load_texture("assets/vide.png").await.unwrap();
     let cache:Texture2D = load_texture("assets/cachee.png").await.unwrap();
+    let flag:Texture2D = load_texture("assets/drapeau.png").await.unwrap();
     request_new_screen_size(800., 800.);
 
 
@@ -58,9 +60,18 @@ async fn main() {
                     for j in 0..10{
                         if map[i][j].cache{
                             print_texture(cache.clone(),i,j);
+                            if map[i][j].flag{
+                                print_texture(flag.clone(),i,j);
+                            }
                     }
                     else {
-                        print_texture(reveal.clone(), i, j);
+                        if map[i][j].bombe{
+                            print_texture(mine.clone(), i, j);
+                            state = StateGame::Lost;
+                        }
+                        else {
+                            print_texture(reveal.clone(), i, j);
+                        }
                     }
                 }
             }
@@ -78,7 +89,31 @@ async fn main() {
                     map[  ((mx - diff_width) / (screen / 10.0 )) as usize ] [  ((my -diff_height) / (screen / 10.0 )) as usize ].cache = false;
                 }
             }
+            if is_mouse_button_released(MouseButton::Right){
+                if mx - diff_width > 0. && mx < screen +diff_width && my - diff_height > 0. && my < screen + diff_height{
+                    map[  ((mx - diff_width) / (screen / 10.0 )) as usize ] [  ((my -diff_height) / (screen / 10.0 )) as usize ].flag = true;
+                }
+            }
 
+        }
+        StateGame::Lost =>{
+            for i in 0..10{
+                for j in 0..10{
+                        if map[i][j].bombe{
+                            print_texture(mine.clone(), i, j);
+                        }
+                        else if map[i][j].cache {
+                            print_texture(cache.clone(), i, j);
+                        }
+                        else{
+                            print_texture(reveal.clone(), i, j);
+                        }
+                }
+            }
+            draw_text("click to go back to menu :", screen_width() / 2.0 - screen_width() /5.0, screen_height()/ 2.0 - screen_height() /5.0 *0.3 , screen_height() / 20.0, BLACK);
+            if is_mouse_button_released(MouseButton::Left){
+                state =StateGame::Menu;
+            }
         }
         };
         next_frame().await;
@@ -95,7 +130,6 @@ fn print_texture(texture:Texture2D, i:usize, j:usize){
             WHITE,
             DrawTextureParams {
                 dest_size: Some(vec2(screen_height() / 10.0, screen_height() /10.0)),
-                flip_y :true,
                 ..Default::default()
             },
         );
@@ -108,7 +142,6 @@ fn print_texture(texture:Texture2D, i:usize, j:usize){
             WHITE,
             DrawTextureParams {
                 dest_size: Some(vec2(screen_width() / 10.0, screen_width() /10.0)),
-                flip_y :true,
                 ..Default::default()
             },
         );
