@@ -1,3 +1,5 @@
+use std::default;
+
 use ::rand::Rng;
 use macroquad::prelude::*;
 
@@ -13,6 +15,7 @@ async fn main() {
     let mine:Texture2D = load_texture("assets/mine.png").await.unwrap();
     let cache:Texture2D = load_texture("assets/cachee.png").await.unwrap();
     loop {
+        request_new_screen_size(800., 800.);
         match state {
             StateGame::Menu =>{
             clear_background(GRAY);
@@ -41,14 +44,35 @@ async fn main() {
             }
             }
             StateGame::Ingame =>{
-                clear_background(BLUE);
                 for i in 0..10{
                     for j in 0..10{
                         if map[i][j]{
-                            draw_texture(&mine, (40*i) as f32 + 0., (40 * j) as f32 +0., BLUE);
+                            //draw_texture(&mine, (40*i) as f32 + 0., (40 * j) as f32 +0., WHITE);
+                            draw_texture_ex(
+                                &mine,
+                                (screen_width() / 10.0 )* i as f32, 
+                                (screen_height() / 10.0)* j as f32,
+                                WHITE,
+                                DrawTextureParams {
+                                    dest_size: Some(vec2(screen_height() / 10.0, screen_width() /10.0)),
+                                    flip_y :true,
+                                    ..Default::default()
+                                },
+                            )
                         }
                         else{
-                            draw_texture(&cache, (40*i) as f32 + 0., (40 * j) as f32 +0., BLUE);
+                            //draw_texture(&cache, (40*i) as f32 + 0., (40 * j) as f32 +0., WHITE);
+                            draw_texture_ex(
+                                &cache,
+                                (screen_width() / 10.0 )* i as f32, 
+                                (screen_height() / 10.0)* j as f32,
+                                WHITE,
+                                DrawTextureParams {
+                                    dest_size: Some(vec2(screen_height() / 10.0, screen_width() /10.0)),
+                                    flip_y :true,
+                                    ..Default::default()
+                                },
+                            );
                         }
                     }
                 }
