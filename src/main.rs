@@ -31,14 +31,13 @@ async fn main() {
             }
             let (mx, my) = mouse_position();
             if mx > (screen_width() / 2.0 - screen_width() / 10.00 ) && mx < ( (screen_width() / 2.0 - screen_width() / 10.00 ) + screen_width() / 5.0) && my > (screen_height() / 2.0 - screen_height() / 10.00 ) && my < ( (screen_height() / 2.0 - screen_height() / 10.00 ) + screen_height() / 5.0){
-                if is_mouse_button_pressed(MouseButton::Left) {
+                if is_mouse_button_released(MouseButton::Left) {
                     map = new_map::<10,10>(15);
                     state = StateGame::Ingame;
                 }
             }
             else if mx > (screen_width() / 2.0 - screen_width() / 10.0) && mx < ((screen_width() / 2.0 - screen_width() / 10.0) + screen_width() / 5.0) && my > (screen_height() / 2.0 + screen_height() / 5.0) && my < (screen_height() / 2.0 + (screen_height() / 5.0) * 2.0) {
-                if is_mouse_button_pressed(MouseButton::Left) {
-                    println!("vous avez quittez");
+                if is_mouse_button_released(MouseButton::Left) {
                     break; 
                 }
             }
