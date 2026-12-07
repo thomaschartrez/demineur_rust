@@ -10,6 +10,8 @@ enum StateGame {
 async fn main() {
     let mut state = StateGame::Menu;
     let mut map: [[bool; 10]; 10] = [[false; 10]; 10];
+    let mine:Texture2D = load_texture("assets/mine.png").await.unwrap();
+    let cache:Texture2D = load_texture("assets/cachee.png").await.unwrap();
     loop {
         match state {
             StateGame::Menu =>{
@@ -27,7 +29,7 @@ async fn main() {
             let (mx, my) = mouse_position();
             if mx > (screen_width() / 2.0 - screen_width() / 10.00 ) && mx < ( (screen_width() / 2.0 - screen_width() / 10.00 ) + screen_width() / 5.0) && my > (screen_height() / 2.0 - screen_height() / 10.00 ) && my < ( (screen_height() / 2.0 - screen_height() / 10.00 ) + screen_height() / 5.0){
                 if is_mouse_button_pressed(MouseButton::Left) {
-                    map = new_map::<10,10>(50);
+                    map = new_map::<10,10>(15);
                     state = StateGame::Ingame;
                 }
             }
@@ -40,8 +42,15 @@ async fn main() {
             }
             StateGame::Ingame =>{
                 clear_background(BLUE);
-                if map[0][0] == true{
-                    draw_text("click here to play :", screen_width() / 2.0 - screen_width() /15.0, screen_height()/ 2.0 - screen_height() /15.0 *0.3 , screen_width() / 50.0, DARKGRAY);
+                for i in 0..10{
+                    for j in 0..10{
+                        if map[i][j]{
+                            draw_texture(&mine, (40*i) as f32 + 0., (40 * j) as f32 +0., BLUE);
+                        }
+                        else{
+                            draw_texture(&cache, (40*i) as f32 + 0., (40 * j) as f32 +0., BLUE);
+                        }
+                    }
                 }
             }
             };
