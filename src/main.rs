@@ -13,13 +13,21 @@ struct Case{
     bombe:bool,
     flag:bool,
     cache:bool,
-
+    bombeproche:u8,
 }
 #[macroquad::main("Demineur")]
 
 async fn main() {
     let mut state = StateGame::Menu;
-    let mut map: [[Case; 10]; 10] = [[Case{bombe: false, flag:false, cache: true}; 10]; 10];
+    let mut map: [[Case; 10]; 10] = [[Case{bombe: false, flag:false, cache: true, bombeproche: 0}; 10]; 10];
+    let reveal1:Texture2D = load_texture("assets/1.png").await.unwrap();
+    let reveal2:Texture2D = load_texture("assets/2.png").await.unwrap();
+    let reveal3:Texture2D = load_texture("assets/3.png").await.unwrap();
+    let reveal4:Texture2D = load_texture("assets/4.png").await.unwrap();
+    let reveal5:Texture2D = load_texture("assets/5.png").await.unwrap();
+    let reveal6:Texture2D = load_texture("assets/6.png").await.unwrap();
+    let reveal7:Texture2D = load_texture("assets/7.png").await.unwrap();
+    let reveal8:Texture2D = load_texture("assets/8.png").await.unwrap();
     let mine:Texture2D = load_texture("assets/mine.png").await.unwrap();
     let reveal:Texture2D = load_texture("assets/vide.png").await.unwrap();
     let cache:Texture2D = load_texture("assets/cachee.png").await.unwrap();
@@ -69,7 +77,35 @@ async fn main() {
                             print_texture(mine.clone(), i, j);
                             state = StateGame::Lost;
                         }
-                        else {
+                        else if map[i][j].bombeproche >0{
+                            match map[i][j].bombeproche{
+                                1=>{
+                                    print_texture(reveal1.clone(), i, j);
+                                }
+                                2=>{
+                                    print_texture(reveal2.clone(), i, j);
+                                }
+                                3=>{
+                                    print_texture(reveal3.clone(), i, j);
+                                }
+                                4=>{
+                                    print_texture(reveal4.clone(), i, j);
+                                }
+                                5=>{
+                                    print_texture(reveal5.clone(), i, j);
+                                }
+                                6=>{
+                                    print_texture(reveal6.clone(), i, j);
+                                }
+                                7=>{
+                                    print_texture(reveal7.clone(), i, j);
+                                }
+                                _=>{
+                                    print_texture(reveal8.clone(), i, j);
+                                }
+                            }
+                        }
+                        else{
                             print_texture(reveal.clone(), i, j);
                         }
                     }
@@ -149,7 +185,7 @@ fn print_texture(texture:Texture2D, i:usize, j:usize){
 }
 
 fn new_map<const X: usize, const Y:usize>(nbbombe: u16) ->[ [Case; X]; Y] {
-    let mut map = [[Case{ bombe : false, flag :false,cache:  true} ; X];Y];
+    let mut map = [[Case{ bombe : false, flag :false,cache:  true, bombeproche:0} ; X];Y];
     let mut count =0;
     while nbbombe - count > 0{
         let rx = ::rand::rng().random_range(0..X);
@@ -158,6 +194,34 @@ fn new_map<const X: usize, const Y:usize>(nbbombe: u16) ->[ [Case; X]; Y] {
             map[ry][rx].bombe = true;
             count += 1;
         }
+    }
+    for j in 0..Y{
+        for i in 0..X{
+            if i != 0 && j !=0 && map[j -1][i - 1].bombe{
+                map[j][i].bombeproche +=1;
+            }
+            if j !=0 && map[j -1][i].bombe{
+                map[j][i].bombeproche +=1;
+            }
+            if i < X-1 && j !=0 && map[j -1][i + 1].bombe{
+                map[j][i].bombeproche +=1;
+            }
+            if i < X-1 && map[j][i +1].bombe{
+                map[j][i].bombeproche +=1;
+            }
+            if i < X-1 && j < Y-1 && map[j +1][i + 1].bombe{
+                map[j][i].bombeproche +=1;
+            }
+            if j < Y-1 && map[j + 1][i].bombe{
+                map[j][i].bombeproche +=1;
+            }
+            if i != 0 && j < Y-1 && map[j +1][i - 1].bombe{
+                map[j][i].bombeproche +=1;
+            }
+            if i != 0 &&  map[j][i - 1].bombe{
+                map[j][i].bombeproche +=1;
+            }
+        }       
     }
     map
 }
