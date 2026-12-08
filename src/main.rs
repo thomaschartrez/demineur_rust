@@ -122,7 +122,9 @@ async fn main() {
             }
             if is_mouse_button_released(MouseButton::Left){
                 if mx - diff_width > 0. && mx < screen +diff_width && my - diff_height > 0. && my < screen + diff_height{
-                    map[  ((mx - diff_width) / (screen / 10.0 )) as usize ] [  ((my -diff_height) / (screen / 10.0 )) as usize ].cache = false;
+                    let j =((mx - diff_width) / (screen / 10.0 )) as usize;
+                    let i = ((my -diff_height) / (screen / 10.0 )) as usize ;
+                    map = reveal_map::<10,10>(map, j, i);
                 }
             }
             if is_mouse_button_released(MouseButton::Right){
@@ -182,6 +184,37 @@ fn print_texture(texture:Texture2D, i:usize, j:usize){
             },
         );
     }   
+}
+
+fn reveal_map<const X: usize, const Y:usize>(mut map: [ [Case; X]; Y], j:usize, i:usize) ->[ [Case; X]; Y] {
+    map[  j ] [  i].cache = false;
+    if map[  j ] [  i].bombeproche ==0{
+            if i != 0 && j !=0 && map[j -1][i - 1].cache{
+                map = reveal_map(map, j -1, i -1);
+            }
+            if j !=0 && map[j -1][i].cache{
+                map = reveal_map(map, j -1, i);
+            }
+            if i < X-1 && j !=0 && map[j -1][i + 1].cache{
+                map = reveal_map(map, j -1, i + 1);
+            }
+            if i < X-1 && map[j][i +1].cache{
+                map = reveal_map(map, j , i + 1);
+            }
+            if i < X-1 && j < Y-1 && map[j +1][i + 1].cache{
+                map = reveal_map(map, j + 1 , i + 1);
+            }
+            if j < Y-1 && map[j + 1][i].cache{
+                map = reveal_map(map, j + 1 , i );
+            }
+            if i != 0 && j < Y-1 && map[j +1][i - 1].cache{
+                map = reveal_map(map, j + 1 , i - 1 );
+            }
+            if i != 0 &&  map[j][i - 1].cache{
+                map = reveal_map(map, j  , i - 1 );
+            }
+        }
+    map
 }
 
 fn new_map<const X: usize, const Y:usize>(nbbombe: u16) ->[ [Case; X]; Y] {
