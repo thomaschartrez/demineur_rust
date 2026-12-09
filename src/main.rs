@@ -132,8 +132,15 @@ async fn main() {
                 }
             }
             if is_mouse_button_released(MouseButton::Right){
+                let j =((mx - diff_width) / (screen / 10.0 )) as usize;
+                let i = ((my -diff_height) / (screen / 10.0 )) as usize ;
                 if mx - diff_width > 0. && mx < screen +diff_width && my - diff_height > 0. && my < screen + diff_height{
-                    map[  ((mx - diff_width) / (screen / 10.0 )) as usize ] [  ((my -diff_height) / (screen / 10.0 )) as usize ].flag = true;
+                    if map[j] [i].flag == true{
+                        map[j] [i].flag = false;
+                    }
+                    else{
+                        map[j] [i].flag = true;
+                    }
                 }
             }
 
