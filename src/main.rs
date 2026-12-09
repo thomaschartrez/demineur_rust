@@ -7,6 +7,7 @@ enum StateGame {
     Menu,
     Ingame,
     Lost,
+    Win,
 }
 #[derive(Clone, Copy)]
 struct Case{
@@ -125,6 +126,9 @@ async fn main() {
                     let j =((mx - diff_width) / (screen / 10.0 )) as usize;
                     let i = ((my -diff_height) / (screen / 10.0 )) as usize ;
                     map = reveal_map::<10,10>(map, j, i);
+                    if count_if_fished(map,10, 10){
+                       state =StateGame::Win;
+                    }
                 }
             }
             if is_mouse_button_released(MouseButton::Right){
@@ -149,6 +153,13 @@ async fn main() {
                 }
             }
             draw_text("click to go back to menu :", screen_width() / 2.0 - screen_width() /5.0, screen_height()/ 2.0 - screen_height() /5.0 *0.3 , screen_height() / 20.0, BLACK);
+            if is_mouse_button_released(MouseButton::Left){
+                state =StateGame::Menu;
+            }
+        }
+        StateGame::Win =>{
+            clear_background(GRAY);
+            draw_text("YOU WIN click to go back to menu  :", screen_width() / 2.0 - screen_width() /5.0, screen_height()/ 2.0 - screen_height() /5.0 *0.3 , screen_height() / 20.0, BLACK);
             if is_mouse_button_released(MouseButton::Left){
                 state =StateGame::Menu;
             }
@@ -185,6 +196,22 @@ fn print_texture(texture:Texture2D, i:usize, j:usize){
         );
     }   
 }
+
+fn count_if_fished(map: [ [Case; 10]; 10], jj:usize, ii:usize)-> bool{
+    let mut count: u16 = 0;
+    for i in 0..jj{
+        for j in 0..ii{
+            if map[i][j].cache == false{
+                count +=1;
+            }
+        }
+    }
+    if count == 85{
+        return true;
+    }
+    false
+}
+
 
 fn reveal_map<const X: usize, const Y:usize>(mut map: [ [Case; X]; Y], j:usize, i:usize) ->[ [Case; X]; Y] {
     map[  j ] [  i].cache = false;
